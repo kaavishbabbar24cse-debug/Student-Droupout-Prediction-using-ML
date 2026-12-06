@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111c36">
+    <meta name="api-base-url" content="http://127.0.0.1:8000">
+    <meta name="description" content="Explainable early-warning analytics for student academic outcomes.">
+    <title>Student Insight | Early Warning System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./css/style.css">
+    <link rel="stylesheet" href="./css/dashboard.css">
+    <link rel="stylesheet" href="./css/responsive.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="#overview" aria-label="Student Insight overview">
+          <span class="brand-mark" aria-hidden="true"><i data-lucide="orbit"></i></span>
+          <span class="brand-copy"><strong>student<span>insight</span></strong><small>EARLY WARNING SYSTEM</small></span>
+        </a>
+        <div class="nav-caption">WORKSPACE</div>
+        <nav class="side-nav" aria-label="Main navigation">
+          <a class="nav-link active" href="#overview" data-page="overview"><i data-lucide="layout-dashboard"></i><span>Overview</span></a>
+          <a class="nav-link" href="#prediction" data-page="prediction"><i data-lucide="scan-search"></i><span>Student prediction</span><span class="nav-new">AI</span></a>
+          <a class="nav-link" href="#performance" data-page="performance"><i data-lucide="chart-no-axes-combined"></i><span>Model performance</span></a>
+          <a class="nav-link" href="#explainability" data-page="explainability"><i data-lucide="sparkles"></i><span>Explainable AI</span></a>
+          <a class="nav-link" href="#dataset" data-page="dataset"><i data-lucide="database"></i><span>Dataset insights</span></a>
+          <div class="nav-caption nav-caption-spaced">PROJECT</div>
+          <a class="nav-link" href="#about" data-page="about"><i data-lucide="book-open-check"></i><span>About project</span></a>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="sidebar-status"><span class="status-pulse"></span><span><strong>Preview environment</strong><small>Model artifacts not connected</small></span></div>
+          <div class="sidebar-user"><span class="avatar">SI</span><span><strong>Research workspace</strong><small>Academic project</small></span><i data-lucide="chevron-down"></i></div>
+        </div>
+      </aside>
+
+      <main class="main-area">
+        <header class="topbar">
+          <button class="icon-button mobile-menu" id="menu-toggle" aria-label="Toggle navigation"><i data-lucide="menu"></i></button>
+          <div class="breadcrumb"><span>Workspace</span><i data-lucide="chevron-right"></i><strong id="breadcrumb-current">Overview</strong></div>
+          <div class="topbar-actions">
+            <span class="environment-pill"><span></span> DEMO / PREVIEW</span>
+            <button class="icon-button" id="help-button" aria-label="About preview mode" title="About preview mode"><i data-lucide="circle-help"></i></button>
+            <span class="topbar-divider"></span>
+            <span class="avatar top-avatar">SI</span>
+          </div>
+        </header>
+
+        <div class="content-wrap">
+          <div id="toast" class="toast" role="status" aria-live="polite"></div>
+          <section class="page-section active" id="page-overview" data-title="Overview">
+            <div class="page-heading">
+              <div><p class="eyebrow">MONITORING CENTER <span class="eyebrow-line"></span></p><h1>Overview</h1><p class="page-subtitle">A clear view of academic outcomes and your early-warning research.</p></div>
+              <div class="heading-meta"><span class="live-dot"></span><span>Research snapshot</span><span class="meta-separator">·</span><span>Notebook verified</span></div>
+            </div>
+            <div class="kpi-grid">
+              <article class="kpi-card"><div class="kpi-top"><span class="kpi-icon blue"><i data-lucide="users-round"></i></span><span class="kpi-context">DATASET</span></div><div class="kpi-value">4,424</div><div class="kpi-label">Student records</div><div class="kpi-foot"><i data-lucide="database"></i> UCI academic outcomes dataset</div></article>
+              <article class="kpi-card"><div class="kpi-top"><span class="kpi-icon violet"><i data-lucide="cpu"></i></span><span class="kpi-context">RESEARCH</span></div><div class="kpi-value">05</div><div class="kpi-label">ML models evaluated</div><div class="kpi-foot"><i data-lucide="check"></i> Five algorithms in notebook</div></article>
+              <article class="kpi-card"><div class="kpi-top"><span class="kpi-icon teal"><i data-lucide="layers-3"></i></span><span class="kpi-context">CLASSIFICATION</span></div><div class="kpi-value">03</div><div class="kpi-label">Academic outcomes</div><div class="kpi-foot"><i data-lucide="circle-dot"></i> Dropout · Enrolled · Graduate</div></article>
+              <article class="kpi-card selected-model-card"><div class="kpi-top"><span class="kpi-icon amber"><i data-lucide="crosshair"></i></span><span class="kpi-context">DEFAULT MODEL</span></div><div class="kpi-value model-kpi">XGBoost</div><div class="kpi-label">Selected model</div><div class="kpi-foot"><i data-lucide="award"></i> Highest macro F1 in research</div></article>
+            </div>
+            <div class="dashboard-grid">
+              <article class="panel outcome-panel">
+                <div class="panel-heading"><div><h2>Student outcome distribution</h2><p>Verified counts from the enrollment-time research dataset</p></div><button class="text-button" data-navigate="dataset">View dataset <i data-lucide="arrow-up-right"></i></button></div>
+                <div class="outcome-chart-wrap"><div class="doughnut-wrap"><canvas id="outcome-chart" aria-label="Student outcome distribution chart"></canvas><div class="chart-center"><strong>4,424</strong><span>students</span></div></div><div class="legend-list" id="outcome-legend"></div></div>
+                <div class="panel-footnote"><i data-lucide="badge-check"></i> Counts are from the notebook output; no individual student data is shown.</div>
+              </article>
+              <article class="panel performance-panel">
+                <div class="panel-heading"><div><h2>Model comparison</h2><p>Recorded test accuracy · stratified 80/20 split</p></div><button class="icon-button small" data-navigate="performance" aria-label="Open model performance"><i data-lucide="arrow-up-right"></i></button></div>
+                <div class="chart-legend"><span><i class="legend-square"></i> Test accuracy</span><span class="source-tag">RESEARCH RESULTS</span></div>
+                <div class="chart-container"><canvas id="model-chart" aria-label="Model test accuracy chart"></canvas></div>
+                <div class="panel-footnote"><i data-lucide="info"></i> Rounded values displayed. See Model Performance for recorded metrics.</div>
+              </article>
+              <article class="panel feature-preview-panel">
+                <div class="panel-heading"><div><h2>Feature groups</h2><p>Early-prediction inputs retained by the study</p></div><span class="neutral-badge">24 features</span></div>
+                <div class="feature-group-summary"><div class="group-mark categorical-mark"><i data-lucide="list-filter"></i></div><div class="group-copy"><strong>17 categorical</strong><span>Admission and enrollment attributes</span></div><span class="group-count">17</span></div>
+                <div class="group-meter"><span style="width:70.83%"></span></div>
+                <div class="feature-group-summary"><div class="group-mark numeric-mark"><i data-lucide="scale"></i></div><div class="group-copy"><strong>7 numerical</strong><span>Grades and economic indicators</span></div><span class="group-count">07</span></div>
+                <div class="group-meter numeric-meter"><span style="width:29.17%"></span></div>
+                <div class="feature-note"><i data-lucide="shield-check"></i><span>Semester performance features are excluded to support early prediction and reduce leakage.</span></div>
+              </article>
+              <article class="panel research-note-panel">
+                <div class="research-note-icon"><i data-lucide="lightbulb"></i></div>
+                <div class="research-note-content"><span class="source-tag">RESEARCH HIGHLIGHT</span><h2>XGBoost leads on macro F1</h2><p>Selected as the study's best model with a recorded macro F1-score of <strong>0.5146</strong> on the held-out test set.</p><button class="text-button" data-navigate="performance">Explore model results <i data-lucide="arrow-right"></i></button></div>
+                <div class="note-watermark"><i data-lucide="chart-no-axes-combined"></i></div>
+              </article>
+            </div>
+            <footer class="page-footer"><span>Student Insight <span class="footer-dot">·</span> Explainable ML research</span><span>Data sourced from the project notebook</span></footer>
+          </section>
+
+          <section class="page-section" id="page-prediction" data-title="Student prediction">
+            <div class="page-heading"><div><p class="eyebrow">EARLY WARNING <span class="eyebrow-line"></span></p><h1>Student prediction</h1><p class="page-subtitle">Assess academic outcomes using admission-time and enrollment-time information.</p></div><div class="heading-meta"><span class="environment-pill"><span></span> DEMO / PREVIEW MODE</span></div></div>
+            <div class="preview-alert"><i data-lucide="radio"></i><div><strong>Live API status will appear here</strong><span>Predictions are returned only by a connected and artifact-ready FastAPI backend.</span></div><button class="icon-button small alert-close" aria-label="Dismiss API notice"><i data-lucide="x"></i></button></div>
+            <div class="prediction-layout">
+              <form id="prediction-form" class="panel form-panel" novalidate>
+                <div class="panel-heading form-heading"><div><h2>Student profile</h2><p>Enter all 24 features from the trained model schema.</p></div><span class="required-note"><span>*</span> Required</span></div>
+                <div class="form-section"><div class="form-section-title"><span class="section-number">01</span><div><strong>Admission information</strong><small>Application, course and previous education</small></div></div><div class="form-grid" id="admission-fields"></div></div>
+                <div class="form-section"><div class="form-section-title"><span class="section-number">02</span><div><strong>Student context</strong><small>Enrollment and personal information</small></div></div><div class="form-grid" id="student-fields"></div></div>
+                <div class="form-section"><div class="form-section-title"><span class="section-number">03</span><div><strong>Economic indicators</strong><small>Macroeconomic context recorded in the dataset</small></div></div><div class="form-grid" id="economic-fields"></div></div>
+                <div class="form-actions"><span class="form-security"><i data-lucide="lock-keyhole"></i> Student inputs are sent only to the local prediction API.</span><button class="button button-primary" type="submit" id="predict-button"><i data-lucide="scan-search"></i><span>Run prediction</span></button></div>
+                <div class="form-error" id="form-error" role="alert"></div>
+              </form>
+              <aside class="prediction-side">
+                <div class="panel model-select-panel"><div class="panel-heading"><div><h2>Prediction model</h2><p>Switch between the five research models.</p></div><span class="kpi-icon blue compact"><i data-lucide="cpu"></i></span></div><label class="field-label" for="model-select">Selected model</label><div class="select-wrap"><select id="model-select" aria-label="Select prediction model"><option value="xgboost" selected>XGBoost (default)</option><option value="random_forest">Random Forest</option><option value="decision_tree">Decision Tree</option><option value="logistic_regression">Logistic Regression</option><option value="svm">Support Vector Machine (SVM)</option></select><i data-lucide="chevron-down"></i></div><div class="model-select-foot"><span class="status-dot amber-dot"></span><span id="model-state">Model artifact not connected</span></div></div>
+                <div class="panel result-panel" id="prediction-result"><div class="result-empty"><span class="result-empty-icon"><i data-lucide="scan-search"></i></span><h2>Prediction results</h2><p>Complete the student profile and run a prediction. Real results will appear here when the backend model artifacts are available.</p><div class="result-placeholder"><span>Predicted outcome</span><strong>—</strong></div><div class="result-placeholder"><span>Dropout risk probability</span><strong>—</strong></div><div class="empty-chart"><div class="empty-bars"><i></i><i></i><i></i></div><span>Class probabilities unavailable</span></div></div></div>
+                <div class="disclaimer-card"><i data-lucide="triangle-alert"></i><p><strong>Decision support only</strong><span>Predictions are intended to support research and early intervention—not replace professional judgment.</span></p></div>
+              </aside>
+            </div>
+            <footer class="page-footer"><span>Input features match the research model's enrollment-time schema.</span><span>Model outputs are returned only by the local API.</span></footer>
+          </section>
+
+          <section class="page-section" id="page-performance" data-title="Model performance">
+            <div class="page-heading"><div><p class="eyebrow">EVALUATION <span class="eyebrow-line"></span></p><h1>Model performance</h1><p class="page-subtitle">Compare the five classifiers using the notebook's recorded test results.</p></div><div class="heading-meta"><span class="verified-label"><i data-lucide="badge-check"></i> NOTEBOOK-RECORDED METRICS</span></div></div>
+            <div class="metric-strip"><article class="metric-highlight"><span class="metric-icon"><i data-lucide="trophy"></i></span><div><span>Best model by macro F1</span><strong>XGBoost</strong></div><small>0.5146 macro F1</small></article><article class="metric-stat"><span>Test split</span><strong>20%</strong><small>Stratified · 885 records</small></article><article class="metric-stat"><span>Top test accuracy</span><strong>63.84%</strong><small>XGBoost</small></article><article class="metric-stat"><span>Models evaluated</span><strong>05</strong><small>Same research split</small></article></div>
+            <div class="performance-grid">
+              <article class="panel performance-chart-panel"><div class="panel-heading"><div><h2>Test accuracy by model</h2><p>Held-out results recorded in the notebook</p></div><span class="metric-unit">ACCURACY</span></div><div class="performance-chart-wrap"><canvas id="performance-chart" aria-label="Model accuracy comparison"></canvas></div><p class="chart-caption"><i data-lucide="info"></i> Values are displayed to two decimal places. Exact recorded values are listed below.</p></article>
+              <article class="panel class-metric-panel"><div class="panel-heading"><div><h2>Class-level performance</h2><p>Select a model to inspect its recorded report</p></div></div><label class="field-label" for="performance-model-select">Model</label><div class="select-wrap"><select id="performance-model-select" aria-label="Select model performance"></select><i data-lucide="chevron-down"></i></div><div id="class-metric-summary"></div></article>
+            </div>
+            <article class="panel comparison-table-panel"><div class="panel-heading"><div><h2>Recorded evaluation metrics</h2><p>Per-class precision, recall and F1-score; macro averages as reported by the notebook.</p></div><span class="source-tag">885 TEST RECORDS</span></div><div class="table-scroll"><table class="data-table" id="performance-table"><thead><tr><th>Model</th><th>Accuracy</th><th>Macro precision</th><th>Macro recall</th><th>Macro F1</th><th>Dropout F1</th><th>Enrolled F1</th><th>Graduate F1</th></tr></thead><tbody></tbody></table></div><div class="table-note"><i data-lucide="circle-alert"></i> Macro precision and recall are from rounded class-level report values; exact unrounded macro aggregates were not retained for every model. Confusion matrices are not present in the notebook outputs.</div></article>
+            <article class="panel confusion-pending"><div class="panel-heading"><div><h2>Confusion matrices</h2><p>Per-model test-set error matrices</p></div><span class="source-tag">NOT IN NOTEBOOK OUTPUTS</span></div><div class="confusion-empty"><i data-lucide="grid-2x2-check"></i><span>Confusion-matrix cell counts are not available in the recorded notebook outputs and are not reconstructed here.</span></div></article>
+            <footer class="page-footer"><span>Metrics are static notebook results, not a live model API response.</span><span>Classification reports use the same test cohort.</span></footer>
+          </section>
+
+          <section class="page-section" id="page-explainability" data-title="Explainable AI">
+            <div class="page-heading"><div><p class="eyebrow">MODEL TRANSPARENCY <span class="eyebrow-line"></span></p><h1>Explainable AI</h1><p class="page-subtitle">Understand the factors behind model outputs with SHAP-based explanations.</p></div><div class="heading-meta"><span class="environment-pill"><span></span> DATA PENDING</span></div></div>
+            <div class="preview-alert info-alert"><i data-lucide="sparkles"></i><div><strong>Live model explanations</strong><span>Feature importance and SHAP values are loaded from the selected trained artifact where supported.</span></div></div>
+            <div class="panel explain-controls"><div><span class="field-label">Selected model</span><div class="select-wrap"><select id="explain-model-select" aria-label="Select explanation model"><option value="xgboost" selected>XGBoost</option><option value="random_forest">Random Forest</option><option value="decision_tree">Decision Tree</option><option value="logistic_regression">Logistic Regression</option><option value="svm">Support Vector Machine (SVM)</option></select><i data-lucide="chevron-down"></i></div></div><div class="explain-model-status"><span class="status-dot amber-dot"></span><span>Waiting for model artifacts</span></div><button class="button button-secondary" id="explain-refresh"><i data-lucide="refresh-cw"></i> Check API</button></div>
+            <div class="explain-grid"><article class="panel explain-chart-panel"><div class="panel-heading"><div><h2>Global feature importance</h2><p>Most influential features across the selected model</p></div><span class="source-tag">NO ARTIFACT</span></div><div class="empty-state"><span class="empty-state-icon"><i data-lucide="chart-no-axes-column-increasing"></i></span><strong>Feature importance not available</strong><p>Export the trained pipeline and connect the backend to load model-derived importance values.</p></div></article><article class="panel explain-chart-panel"><div class="panel-heading"><div><h2>Individual SHAP contributions</h2><p>Positive and negative effects for a student's prediction</p></div><span class="source-tag">NO ARTIFACT</span></div><div class="empty-state"><span class="empty-state-icon purple-empty"><i data-lucide="sparkles"></i></span><strong>SHAP explanation pending</strong><p>Individual SHAP values will be shown after a successful real prediction and explanation request.</p></div></article></div>
+            <article class="panel individual-explanation"><div class="panel-heading"><div><h2>Individual student explanation</h2><p>Connect an outcome from Student Prediction to inspect its explanation.</p></div><button class="button button-secondary" data-navigate="prediction"><i data-lucide="user-round-search"></i> Go to prediction</button></div><div class="individual-empty"><div class="individual-empty-icon"><i data-lucide="scan-line"></i></div><div><strong>No student explanation selected</strong><span>Real model response and SHAP contributions will appear here. Demo values are intentionally not generated.</span></div><span class="pending-pill">PENDING</span></div></article>
+            <footer class="page-footer"><span>SHAP results are not simulated.</span><span>Explanations are only meaningful with the trained model artifact.</span></footer>
+          </section>
+
+          <section class="page-section" id="page-dataset" data-title="Dataset insights">
+            <div class="page-heading"><div><p class="eyebrow">DATA EXPLORER <span class="eyebrow-line"></span></p><h1>Dataset insights</h1><p class="page-subtitle">Review dataset scope and the verified distribution of academic outcomes.</p></div><div class="heading-meta"><span class="verified-label"><i data-lucide="badge-check"></i> NOTEBOOK-VERIFIED</span></div></div>
+            <div class="dataset-kpis"><article class="dataset-stat"><span class="dataset-stat-icon"><i data-lucide="rows-3"></i></span><div><span>Total records</span><strong>4,424</strong><small>Original dataset rows</small></div></article><article class="dataset-stat"><span class="dataset-stat-icon lilac-stat"><i data-lucide="list-checks"></i></span><div><span>Early-prediction features</span><strong>24</strong><small>After excluding term results</small></div></article><article class="dataset-stat"><span class="dataset-stat-icon mint-stat"><i data-lucide="split"></i></span><div><span>Test cohort</span><strong>885</strong><small>20% stratified holdout</small></div></article><article class="dataset-stat"><span class="dataset-stat-icon peach-stat"><i data-lucide="tags"></i></span><div><span>Outcome classes</span><strong>03</strong><small>Dropout · Enrolled · Graduate</small></div></article></div>
+            <div class="dataset-grid"><article class="panel dataset-distribution-panel"><div class="panel-heading"><div><h2>Outcome distribution</h2><p>Class counts observed in the notebook's 4,424-row dataset</p></div><span class="source-tag">VERIFIED COUNTS</span></div><div class="dataset-outcomes" id="dataset-outcomes"></div><div class="chart-container dataset-bar-wrap"><canvas id="dataset-chart" aria-label="Dataset outcome counts"></canvas></div></article><article class="panel dataset-method-panel"><div class="panel-heading"><div><h2>Early-prediction design</h2><p>Information available before semester-performance signals</p></div></div><div class="original-feature-note"><i data-lucide="layers-3"></i><span><strong>36 original features</strong> in the source dataset; 24 admission/enrollment features retained for the early model.</span></div><div class="method-timeline"><div class="timeline-item included"><span><i data-lucide="check"></i></span><div><strong>Admission & enrollment data</strong><small>24 input features used by the models</small></div><em>INCLUDED</em></div><div class="timeline-line"></div><div class="timeline-item excluded"><span><i data-lucide="minus"></i></span><div><strong>First-semester results</strong><small>Excluded from the early model to limit leakage</small></div><em>EXCLUDED</em></div><div class="timeline-line"></div><div class="timeline-item excluded"><span><i data-lucide="minus"></i></span><div><strong>Second-semester results</strong><small>Excluded from the early model to limit leakage</small></div><em>EXCLUDED</em></div></div><div class="method-callout"><i data-lucide="shield-check"></i><span>Inputs reflect the admission-time / enrollment-time framing of the research.</span></div></article></div>
+            <article class="panel feature-catalog-panel"><div class="panel-heading"><div><h2>Feature catalog</h2><p>Exact model input names from the research schema</p></div><div class="catalog-filter"><i data-lucide="search"></i><input id="feature-search" type="search" placeholder="Search features" aria-label="Search features"></div></div><div class="feature-catalog" id="feature-catalog"></div><div class="feature-catalog-foot"><span id="feature-count">24 features</span><span>Categorical: 17 <i class="catalog-dot cat-dot"></i> Numerical: 7 <i class="catalog-dot num-dot"></i></span></div></article>
+            <footer class="page-footer"><span>Counts and inputs are verified from the checked-in notebook.</span><span>No row-level student data is exposed.</span></footer>
+          </section>
+
+          <section class="page-section" id="page-about" data-title="About project">
+            <div class="page-heading"><div><p class="eyebrow">RESEARCH OVERVIEW <span class="eyebrow-line"></span></p><h1>About the project</h1><p class="page-subtitle">Explainable machine learning for earlier, more informed student support.</p></div><div class="heading-meta"><span class="project-id"><i data-lucide="flask-conical"></i> ACADEMIC RESEARCH</span></div></div>
+            <article class="about-hero panel"><div class="about-hero-copy"><span class="source-tag">STUDENT SUCCESS ANALYTICS</span><h2>From academic signals<br>to timely support.</h2><p>An explainable ML-based early warning system that explores the prediction of student dropout and academic success using admission-time and enrollment-time information.</p><button class="button button-primary" data-navigate="prediction"><i data-lucide="scan-search"></i> Open student prediction</button></div><div class="about-hero-visual"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit-core"><i data-lucide="graduation-cap"></i></div><span class="orbit-node node-a"><i data-lucide="brain-circuit"></i></span><span class="orbit-node node-b"><i data-lucide="chart-no-axes-combined"></i></span><span class="orbit-node node-c"><i data-lucide="heart-handshake"></i></span><span class="visual-caption">RESEARCH → INSIGHT → SUPPORT</span></div></article>
+            <div class="about-grid"><article class="panel about-text-card"><span class="about-card-icon"><i data-lucide="target"></i></span><h2>Research objective</h2><p>Evaluate machine learning models that can identify students who may be at risk of dropping out, while communicating model outputs in a way that supports human review and early intervention.</p></article><article class="panel about-text-card"><span class="about-card-icon indigo-icon"><i data-lucide="message-square-warning"></i></span><h2>Problem statement</h2><p>Student attrition affects learners and institutions. An early-warning approach may help prioritize support when using data available at admission and enrollment, before later semester performance is known.</p></article><article class="panel about-text-card"><span class="about-card-icon mint-icon"><i data-lucide="shield-check"></i></span><h2>Responsible use</h2><p>Model scores are not determinations about individual students. Explanations and predictions should be interpreted with context and used to guide supportive—not punitive—decisions.</p></article></div>
+            <article class="panel algorithm-panel"><div class="panel-heading"><div><h2>Models in the research</h2><p>Five classifiers compared using a shared stratified train/test split.</p></div><span class="neutral-badge">5 ALGORITHMS</span></div><div class="algorithm-list"><div class="algorithm-item"><span class="algorithm-index">01</span><span class="algorithm-icon blue-alg"><i data-lucide="function-square"></i></span><div><strong>Logistic Regression</strong><small>Linear classification baseline</small></div></div><div class="algorithm-item"><span class="algorithm-index">02</span><span class="algorithm-icon green-alg"><i data-lucide="git-branch"></i></span><div><strong>Decision Tree</strong><small>Tree-based classification</small></div></div><div class="algorithm-item"><span class="algorithm-index">03</span><span class="algorithm-icon amber-alg"><i data-lucide="trees"></i></span><div><strong>Random Forest</strong><small>Ensemble of decision trees</small></div></div><div class="algorithm-item"><span class="algorithm-index">04</span><span class="algorithm-icon violet-alg"><i data-lucide="scan"></i></span><div><strong>Support Vector Machine</strong><small>RBF-kernel classifier</small></div></div><div class="algorithm-item"><span class="algorithm-index">05</span><span class="algorithm-icon blue-alg"><i data-lucide="zap"></i></span><div><strong>XGBoost</strong><small>Gradient-boosted trees · default model</small></div></div></div></article>
+            <div class="about-bottom-grid"><article class="panel about-dataset-card"><div class="panel-heading"><div><h2>Research dataset</h2><p>UCI Student Dropout and Academic Success</p></div><span class="kpi-icon blue compact"><i data-lucide="database"></i></span></div><div class="about-dataset-numbers"><div><strong>4,424</strong><span>student records</span></div><div><strong>24</strong><span>early features</span></div><div><strong>3</strong><span>target classes</span></div></div><div class="class-tags"><span class="class-tag dropout-tag">Dropout</span><span class="class-tag enrolled-tag">Enrolled</span><span class="class-tag graduate-tag">Graduate</span></div></article><article class="panel about-method-card"><div class="panel-heading"><div><h2>Explainability & stack</h2><p>Transparent model development and serving</p></div><span class="kpi-icon violet compact"><i data-lucide="sparkles"></i></span></div><p>The research uses SHAP-based explanations where supported, including linear, tree-based and XGBoost explanations. The RBF SVM is clearly identified as unsupported by the SHAP endpoint.</p><div class="stack-tags"><span>Python</span><span>scikit-learn</span><span>XGBoost</span><span>SHAP</span><span>FastAPI</span><span>Chart.js</span></div></article></div>
+            <footer class="page-footer"><span>Explainable ML-Based Early Warning System for Student Dropout and Academic Success Prediction.</span><span>Research prototype · Not for automated decisions</span></footer>
+          </section>
+        </div>
+      </main>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script type="module" src="./js/app.js?v=2"></script>
+  </body>
+</html>
