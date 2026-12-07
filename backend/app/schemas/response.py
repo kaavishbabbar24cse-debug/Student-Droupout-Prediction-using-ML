@@ -19,4 +19,5 @@ class ModelStatus(BaseModel):
     display_name: str
     loaded: bool
     default: bool
+    error: Optional[str] = None
 

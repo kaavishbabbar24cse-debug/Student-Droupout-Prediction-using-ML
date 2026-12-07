@@ -11,7 +11,12 @@ logger = logging.getLogger(__name__)
 class ModelService:
     def __init__(self, models_dir=MODELS_DIR):
         self.models_dir = models_dir
-        self.models: Dict[str, object] = load_available_models(models_dir, MODEL_FILES)
+        self.model_errors: Dict[str, str] = {}
+        self.models: Dict[str, object] = load_available_models(
+            models_dir,
+            MODEL_FILES,
+            self.model_errors,
+        )
         label_encoder_path = models_dir / "xgb_label_encoder.joblib"
         self.label_encoder = None
         if label_encoder_path.is_file():
@@ -50,6 +55,7 @@ class ModelService:
                 "display_name": display_name,
                 "loaded": identifier in self.models,
                 "default": identifier == DEFAULT_MODEL,
+                "error": self.model_errors.get(identifier),
             }
             for identifier, (display_name, _) in MODEL_FILES.items()
         ]

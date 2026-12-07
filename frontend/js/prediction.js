@@ -1,9 +1,23 @@
-import { featureGroups } from "./data.js";
+import {
+  categoricalOptions,
+  featureGroups,
+  featureLabels,
+  numericFieldSettings,
+} from "./data.js";
 import { predictStudent } from "./api.js";
 
 let probabilityChart;
 let modelAvailability = {};
+let apiConnection = { connected: false, error: "" };
 let latestPrediction = null;
+let emptyResultMarkup = "";
+const modelDisplayNames = {
+  logistic_regression: "Logistic Regression",
+  decision_tree: "Decision Tree",
+  random_forest: "Random Forest",
+  svm: "Support Vector Machine (SVM)",
+  xgboost: "XGBoost",
+};
 
 function inputId(name) {
   return `feature-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
@@ -15,10 +29,25 @@ function renderInputs() {
     if (!container) continue;
     container.innerHTML = group.fields.map(([name, type]) => {
       const id = inputId(name);
-      const step = type === "categorical" ? "1" : "any";
-      return `<div class="field"><label for="${id}">${name} <span>*</span></label><input id="${id}" name="${name}" type="number" step="${step}" inputmode="decimal" required autocomplete="off" aria-label="${name}" placeholder="${type === "categorical" ? "Enter category code" : "Enter value"}"></div>`;
+      const label = featureLabels[name] || name;
+      const options = categoricalOptions[name];
+      if (options) {
+        const searchHint = options.length >= 16
+          ? `<small class="field-hint" id="${id}-hint">Type to jump to a category.</small>`
+          : "";
+        const describedBy = searchHint ? ` aria-describedby="${id}-hint"` : "";
+        return `<div class="field"><label for="${id}">${label} <span>*</span></label><div class="select-wrap field-select-wrap"><select id="${id}" name="${name}" required aria-label="${label}"${describedBy}><option value="" selected disabled>Select ${label.toLowerCase()}</option>${options.map(([value, optionLabel]) => `<option value="${value}">${optionLabel}</option>`).join("")}</select><i data-lucide="chevron-down"></i></div>${searchHint}</div>`;
+      }
+
+      const settings = numericFieldSettings[name] || {};
+      const step = settings.step || (type === "categorical" ? "1" : "any");
+      const min = settings.min !== undefined ? ` min="${settings.min}"` : "";
+      const max = settings.max !== undefined ? ` max="${settings.max}"` : "";
+      const placeholder = settings.placeholder || "Enter value";
+      return `<div class="field"><label for="${id}">${label} <span>*</span></label><input id="${id}" name="${name}" type="number" step="${step}"${min}${max} inputmode="decimal" required autocomplete="off" aria-label="${label}" placeholder="${placeholder}"></div>`;
     }).join("");
   }
+  if (window.lucide) window.lucide.createIcons();
 }
 
 function setFormError(message) {
@@ -33,11 +62,19 @@ function updateSelectedModel() {
   const state = document.querySelector("#model-state");
   if (!select || !state) return;
   const status = modelAvailability[select.value];
-  state.textContent = status === true ? "Model artifact loaded" : status === false ? "Model artifact not connected" : "API status not confirmed";
+  state.textContent = status?.loaded === true
+    ? "API Connected · model loaded"
+    : status?.loaded === false
+      ? `API Connected · ${status.error || "selected model unavailable"}`
+      : apiConnection.connected
+        ? "API Connected · model status unavailable"
+        : apiConnection.error
+          ? `API unavailable · ${apiConnection.error}`
+          : "API status not confirmed";
   const dot = state.previousElementSibling;
   if (dot) {
-    dot.classList.toggle("loaded-dot", status === true);
-    dot.classList.toggle("amber-dot", status !== true);
+    dot.classList.toggle("loaded-dot", status?.loaded === true);
+    dot.classList.toggle("amber-dot", status?.loaded !== true);
   }
 }
 
@@ -45,13 +82,14 @@ function showResult(result) {
   const container = document.querySelector("#prediction-result");
   if (!container) return;
   const risk = typeof result.dropout_risk_probability === "number"
-    ? `${(result.dropout_risk_probability * 100).toFixed(1)}%`
-    : "Not provided by model";
+    ? `<div class="risk-result"><span>Dropout-risk probability</span><strong>${(result.dropout_risk_probability * 100).toFixed(1)}%</strong></div>`
+    : "";
   const classProbability = typeof result.predicted_probability === "number"
-    ? `${(result.predicted_probability * 100).toFixed(1)}%`
-    : "Not provided by model";
+    ? `<small>Class probability: ${(result.predicted_probability * 100).toFixed(1)}%</small>`
+    : "";
   const probabilities = result.probabilities;
-  container.innerHTML = `<div class="result-real"><div class="result-success-top"><span class="result-empty-icon success-result-icon"><i data-lucide="badge-check"></i></span><span class="real-result-tag"><i data-lucide="radio"></i> LIVE API RESULT</span></div><h2>Prediction result</h2><p>Returned by the connected backend using the trained ${result.model_name} artifact.</p><div class="outcome-result ${result.predicted_class.toLowerCase()}"><span>Predicted academic outcome</span><strong>${result.predicted_class}</strong><small>Class probability: ${classProbability}</small></div><div class="risk-result"><span>Dropout-risk probability</span><strong>${risk}</strong></div>${probabilities ? '<div class="probability-chart-wrap"><strong>Class probabilities</strong><div class="probability-chart"><canvas id="probability-chart" aria-label="Prediction class probabilities"></canvas></div></div>' : '<div class="probability-unavailable"><i data-lucide="info"></i> This model does not return probability estimates. No probabilities are inferred.</div>'}<p class="result-disclaimer"><i data-lucide="triangle-alert"></i> ${result.disclaimer || "For research and decision support; not a substitute for professional judgment."}</p></div>`;
+  const modelDisplayName = modelDisplayNames[result.model_name] || result.model_name;
+  container.innerHTML = `<div class="result-real"><div class="result-success-top"><span class="result-empty-icon success-result-icon"><i data-lucide="badge-check"></i></span><span class="real-result-tag"><i data-lucide="radio"></i> LIVE API RESULT</span></div><h2>Prediction result</h2><p>Selected model: <strong>${modelDisplayName}</strong></p><div class="outcome-result ${result.predicted_class.toLowerCase()}"><span>Predicted academic outcome</span><strong>${result.predicted_class}</strong>${classProbability}</div>${risk}${probabilities ? '<div class="probability-chart-wrap"><strong>Class probabilities</strong><div class="probability-chart"><canvas id="probability-chart" aria-label="Prediction class probabilities"></canvas></div></div>' : '<div class="probability-unavailable"><i data-lucide="info"></i> This model does not return probability estimates. No probabilities are inferred.</div>'}<p class="result-disclaimer"><i data-lucide="triangle-alert"></i> ${result.disclaimer || "For research and decision support; not a substitute for professional judgment."}</p></div>`;
   if (window.lucide) window.lucide.createIcons();
   if (probabilityChart) probabilityChart.destroy();
   if (probabilities && window.Chart) {
@@ -78,6 +116,19 @@ function showPredictionError(message) {
   container.innerHTML = `<div class="result-error"><span class="error-icon"><i data-lucide="cloud-off"></i></span><h2>Real prediction unavailable</h2><p>${message}</p><div class="preview-explanation"><i data-lucide="flask-conical"></i><span>Preview mode does not generate illustrative predictions. Your submitted values are not stored.</span></div><button class="text-button" id="retry-prediction"><i data-lucide="refresh-cw"></i> Try again</button></div>`;
   if (window.lucide) window.lucide.createIcons();
   document.querySelector("#retry-prediction")?.addEventListener("click", () => document.querySelector("#prediction-form")?.requestSubmit());
+}
+
+function resetPrediction() {
+  setFormError("");
+  latestPrediction = null;
+  if (probabilityChart) {
+    probabilityChart.destroy();
+    probabilityChart = null;
+  }
+  const container = document.querySelector("#prediction-result");
+  if (container) container.innerHTML = emptyResultMarkup;
+  if (window.lucide) window.lucide.createIcons();
+  window.dispatchEvent(new CustomEvent("predictionreset"));
 }
 
 async function submitPrediction(event) {
@@ -107,6 +158,9 @@ async function submitPrediction(event) {
   try {
     const modelName = document.querySelector("#model-select").value;
     const result = await predictStudent(values, modelName);
+    if (result.model_name !== modelName) {
+      throw new Error("The backend returned a result for a different model than the one selected.");
+    }
     latestPrediction = { student: values, modelName, result };
     showResult(result);
     window.dispatchEvent(new CustomEvent("predictioncomplete", { detail: latestPrediction }));
@@ -125,14 +179,28 @@ export function getLatestPrediction() {
   return latestPrediction;
 }
 
+export function setApiConnectionStatus(connected, error = "") {
+  apiConnection = { connected, error: connected ? "" : error };
+  updateSelectedModel();
+}
+
 export function setModelAvailability(statuses) {
-  modelAvailability = Object.fromEntries((statuses || []).map(item => [item.identifier, Boolean(item.loaded)]));
+  modelAvailability = Object.fromEntries((statuses || []).map(item => [
+    item.identifier,
+    {
+      loaded: item.loaded === true ? true : item.loaded === false ? false : null,
+      error: typeof item.error === "string" ? item.error : null,
+    },
+  ]));
   updateSelectedModel();
 }
 
 export function initPrediction() {
   renderInputs();
-  document.querySelector("#prediction-form")?.addEventListener("submit", submitPrediction);
+  const form = document.querySelector("#prediction-form");
+  emptyResultMarkup = document.querySelector("#prediction-result")?.innerHTML || "";
+  form?.addEventListener("submit", submitPrediction);
+  form?.addEventListener("reset", resetPrediction);
   document.querySelector("#model-select")?.addEventListener("change", event => {
     updateSelectedModel();
     window.dispatchEvent(new CustomEvent("predictionmodelchange", { detail: { modelName: event.target.value } }));

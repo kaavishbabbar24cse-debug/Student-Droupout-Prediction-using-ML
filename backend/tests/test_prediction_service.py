@@ -36,6 +36,10 @@ def valid_features():
 
 def test_dummy_probability_contract():
     service = ModelService(models_dir=__import__("pathlib").Path("models_not_present"))
+    assert all(
+        status["loaded"] is False and "artifact missing" in status["error"].lower()
+        for status in service.status()
+    )
     service.models = {
         "logistic_regression": DummyProbabilityModel(),
         "decision_tree": DummyProbabilityModel(),

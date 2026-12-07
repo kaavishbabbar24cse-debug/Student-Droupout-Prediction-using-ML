@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#111c36">
-    <meta name="api-base-url" content="http://127.0.0.1:8000">
+    <meta name="api-base-url" content="https://student-dropout-api-cr0a.onrender.com">
     <meta name="description" content="Explainable early-warning analytics for student academic outcomes.">
     <title>Student Insight | Early Warning System</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -32,7 +32,7 @@
           <a class="nav-link" href="#about" data-page="about"><i data-lucide="book-open-check"></i><span>About project</span></a>
         </nav>
         <div class="sidebar-bottom">
-          <div class="sidebar-status"><span class="status-pulse"></span><span><strong>Preview environment</strong><small>Model artifacts not connected</small></span></div>
+          <div class="sidebar-status"><span class="status-pulse"></span><span><strong>Connecting to backend</strong><small>Model availability is being checked</small></span></div>
           <div class="sidebar-user"><span class="avatar">SI</span><span><strong>Research workspace</strong><small>Academic project</small></span><i data-lucide="chevron-down"></i></div>
         </div>
       </aside>
@@ -42,7 +42,7 @@
           <button class="icon-button mobile-menu" id="menu-toggle" aria-label="Toggle navigation"><i data-lucide="menu"></i></button>
           <div class="breadcrumb"><span>Workspace</span><i data-lucide="chevron-right"></i><strong id="breadcrumb-current">Overview</strong></div>
           <div class="topbar-actions">
-            <span class="environment-pill"><span></span> DEMO / PREVIEW</span>
+            <span class="environment-pill"><span></span> CHECKING API</span>
             <button class="icon-button" id="help-button" aria-label="About preview mode" title="About preview mode"><i data-lucide="circle-help"></i></button>
             <span class="topbar-divider"></span>
             <span class="avatar top-avatar">SI</span>
@@ -92,24 +92,24 @@
           </section>
 
           <section class="page-section" id="page-prediction" data-title="Student prediction">
-            <div class="page-heading"><div><p class="eyebrow">EARLY WARNING <span class="eyebrow-line"></span></p><h1>Student prediction</h1><p class="page-subtitle">Assess academic outcomes using admission-time and enrollment-time information.</p></div><div class="heading-meta"><span class="environment-pill"><span></span> DEMO / PREVIEW MODE</span></div></div>
-            <div class="preview-alert"><i data-lucide="radio"></i><div><strong>Live API status will appear here</strong><span>Predictions are returned only by a connected and artifact-ready FastAPI backend.</span></div><button class="icon-button small alert-close" aria-label="Dismiss API notice"><i data-lucide="x"></i></button></div>
+            <div class="page-heading"><div><p class="eyebrow">EARLY WARNING <span class="eyebrow-line"></span></p><h1>Student prediction</h1><p class="page-subtitle">Assess academic outcomes using admission-time and enrollment-time information.</p></div><div class="heading-meta"><span class="environment-pill"><span></span> CHECKING API</span></div></div>
+            <div class="preview-alert"><i data-lucide="radio"></i><div><strong>Checking backend connection</strong><span>Predictions are returned only by the connected FastAPI backend using a loaded model.</span></div><button class="icon-button small alert-close" aria-label="Dismiss API notice"><i data-lucide="x"></i></button></div>
             <div class="prediction-layout">
               <form id="prediction-form" class="panel form-panel" novalidate>
                 <div class="panel-heading form-heading"><div><h2>Student profile</h2><p>Enter all 24 features from the trained model schema.</p></div><span class="required-note"><span>*</span> Required</span></div>
                 <div class="form-section"><div class="form-section-title"><span class="section-number">01</span><div><strong>Admission information</strong><small>Application, course and previous education</small></div></div><div class="form-grid" id="admission-fields"></div></div>
                 <div class="form-section"><div class="form-section-title"><span class="section-number">02</span><div><strong>Student context</strong><small>Enrollment and personal information</small></div></div><div class="form-grid" id="student-fields"></div></div>
                 <div class="form-section"><div class="form-section-title"><span class="section-number">03</span><div><strong>Economic indicators</strong><small>Macroeconomic context recorded in the dataset</small></div></div><div class="form-grid" id="economic-fields"></div></div>
-                <div class="form-actions"><span class="form-security"><i data-lucide="lock-keyhole"></i> Student inputs are sent only to the local prediction API.</span><button class="button button-primary" type="submit" id="predict-button"><i data-lucide="scan-search"></i><span>Run prediction</span></button></div>
+                <div class="form-actions"><span class="form-security"><i data-lucide="lock-keyhole"></i> Student inputs are sent to the configured API and are not stored by the dashboard.</span><div class="form-action-buttons"><button class="button button-secondary" type="reset" id="reset-prediction-form"><i data-lucide="rotate-ccw"></i><span>Clear form</span></button><button class="button button-primary" type="submit" id="predict-button"><i data-lucide="scan-search"></i><span>Run prediction</span></button></div></div>
                 <div class="form-error" id="form-error" role="alert"></div>
               </form>
               <aside class="prediction-side">
-                <div class="panel model-select-panel"><div class="panel-heading"><div><h2>Prediction model</h2><p>Switch between the five research models.</p></div><span class="kpi-icon blue compact"><i data-lucide="cpu"></i></span></div><label class="field-label" for="model-select">Selected model</label><div class="select-wrap"><select id="model-select" aria-label="Select prediction model"><option value="xgboost" selected>XGBoost (default)</option><option value="random_forest">Random Forest</option><option value="decision_tree">Decision Tree</option><option value="logistic_regression">Logistic Regression</option><option value="svm">Support Vector Machine (SVM)</option></select><i data-lucide="chevron-down"></i></div><div class="model-select-foot"><span class="status-dot amber-dot"></span><span id="model-state">Model artifact not connected</span></div></div>
-                <div class="panel result-panel" id="prediction-result"><div class="result-empty"><span class="result-empty-icon"><i data-lucide="scan-search"></i></span><h2>Prediction results</h2><p>Complete the student profile and run a prediction. Real results will appear here when the backend model artifacts are available.</p><div class="result-placeholder"><span>Predicted outcome</span><strong>—</strong></div><div class="result-placeholder"><span>Dropout risk probability</span><strong>—</strong></div><div class="empty-chart"><div class="empty-bars"><i></i><i></i><i></i></div><span>Class probabilities unavailable</span></div></div></div>
+                <div class="panel model-select-panel"><div class="panel-heading"><div><h2>Prediction model</h2><p>Switch between the five research models.</p></div><span class="kpi-icon blue compact"><i data-lucide="cpu"></i></span></div><label class="field-label" for="model-select">Selected model</label><div class="select-wrap"><select id="model-select" aria-label="Select prediction model"><option value="xgboost" selected>XGBoost (default)</option><option value="random_forest">Random Forest</option><option value="decision_tree">Decision Tree</option><option value="logistic_regression">Logistic Regression</option><option value="svm">Support Vector Machine (SVM)</option></select><i data-lucide="chevron-down"></i></div><div class="model-select-foot"><span class="status-dot amber-dot"></span><span id="model-state">API status not confirmed</span></div></div>
+                <div class="panel result-panel" id="prediction-result"><div class="result-empty"><span class="result-empty-icon"><i data-lucide="scan-search"></i></span><h2>Prediction results</h2><p>Real results from the selected loaded model appear here after you run a prediction.</p><div class="result-placeholder"><span>Predicted outcome</span><strong>—</strong></div><div class="result-placeholder"><span>Dropout risk probability</span><strong>—</strong></div><div class="empty-chart"><div class="empty-bars"><i></i><i></i><i></i></div><span>Class probabilities unavailable</span></div></div></div>
                 <div class="disclaimer-card"><i data-lucide="triangle-alert"></i><p><strong>Decision support only</strong><span>Predictions are intended to support research and early intervention—not replace professional judgment.</span></p></div>
               </aside>
             </div>
-            <footer class="page-footer"><span>Input features match the research model's enrollment-time schema.</span><span>Model outputs are returned only by the local API.</span></footer>
+            <footer class="page-footer"><span>Input features match the research model's enrollment-time schema.</span><span>Model outputs are returned only by the configured API.</span></footer>
           </section>
 
           <section class="page-section" id="page-performance" data-title="Model performance">

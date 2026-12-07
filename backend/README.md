@@ -14,6 +14,8 @@ All five retrained existing notebook pipelines are exported in `../models/`. Dat
 - `app/utils`: model loading and exact feature-frame construction
 - `app/schemas`: Pydantic request and response validation
 
+Model paths are resolved relative to the repository, not the current working directory. `/api/health` and `/api/models` report per-model load errors as well as loaded status. On Render, set `CORS_ORIGINS` to the exact Vercel site origin(s), comma-separated; include local origins only when needed.
+
 ## Installation
 
 ```bash
