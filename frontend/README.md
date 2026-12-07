@@ -43,6 +43,10 @@ Prediction requests use `{ "student": { ...24 notebook feature columns... }, "mo
 
 `GET /api/health` reports each artifact's loaded state and a diagnostic when an artifact is missing or fails to load. Live prediction and SHAP calls require the trained pipeline artifacts to be available to the backend.
 
+## Explainability behavior
+
+The Explainable AI page uses the health response and model catalog to populate its selector, then verifies the selected model with `GET /api/models/{model_name}`. Global feature importance and individual SHAP support are displayed independently using the selected model's API responses. SHAP is requested only for the latest successful prediction when its model matches the selected model; the RBF SVM remains explicitly unsupported. Encoded one-hot feature names are translated with the dataset category labels where available.
+
 ## Research data and charts
 
 The static outcome distribution and evaluation figures in `js/data.js` come from the checked-in notebook outputs. Confusion matrices and SHAP values were not available as verified static results, so those views display pending states until the backend returns actual data. Chart.js is loaded from jsDelivr and icons from Lucide's CDN.

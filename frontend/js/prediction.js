@@ -166,6 +166,7 @@ async function submitPrediction(event) {
     window.dispatchEvent(new CustomEvent("predictioncomplete", { detail: latestPrediction }));
   } catch (error) {
     latestPrediction = null;
+    window.dispatchEvent(new CustomEvent("predictionreset"));
     showPredictionError(error.message);
     setFormError(error.message);
   } finally {

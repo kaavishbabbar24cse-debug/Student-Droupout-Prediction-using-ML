@@ -60,6 +60,9 @@ async function checkBackend() {
     setApiConnectionStatus(false, error.message);
     setModelAvailability([]);
     window.dispatchEvent(new CustomEvent("modelavailability", { detail: [] }));
+    window.dispatchEvent(new CustomEvent("explainabilitybackendstatus", {
+      detail: { connected: false, error: error.message, health: null, models: null, defaultModel: null, modelListError: "" },
+    }));
     document.querySelectorAll(".environment-pill").forEach(pill => {
       pill.innerHTML = "<span></span> PREVIEW MODE";
     });
@@ -85,8 +88,9 @@ async function checkBackend() {
   });
 
   let modelListError = "";
+  let modelList = null;
   try {
-    const modelList = await getModels();
+    modelList = await getModels();
     const listedModels = modelList?.available_models;
     if (!Array.isArray(listedModels) ||
         listedModels.length !== expectedModelIds.length ||
@@ -104,6 +108,16 @@ async function checkBackend() {
   } catch (error) {
     modelListError = `Model list request failed: ${error.message}`;
   }
+  window.dispatchEvent(new CustomEvent("explainabilitybackendstatus", {
+    detail: {
+      connected: true,
+      error: "",
+      health,
+      models: modelList?.available_models || null,
+      defaultModel: modelList?.default_model || null,
+      modelListError,
+    },
+  }));
 
   const sidebarStatus = document.querySelector(".sidebar-status");
   if (sidebarStatus) {
@@ -129,8 +143,12 @@ async function checkBackend() {
 
   const explanationAlert = document.querySelector(".info-alert");
   if (explanationAlert) {
-    explanationAlert.querySelector("strong").textContent = "Live model explanations available";
-    explanationAlert.querySelector("span").textContent = "Feature importance and supported SHAP endpoints are connected to the exported model artifacts.";
+    explanationAlert.querySelector("strong").textContent = modelListError
+      ? "Model catalog API error"
+      : "Model-specific explanation status";
+    explanationAlert.querySelector("span").textContent = modelListError
+      ? `Health confirmed model status, but GET /api/models failed: ${modelListError}`
+      : "Feature importance and SHAP are reported separately for the selected loaded model.";
   }
 }
 
